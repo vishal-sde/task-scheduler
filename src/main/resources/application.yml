@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: task-scheduler
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/scheduler?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+    show-sql: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8081}
+  error:
+    include-message: always
+
+app:
+  jwt:
+    # HS256 secret — 32+ bytes. Override in prod via APP_JWT_SECRET.
+    secret: ${APP_JWT_SECRET}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000}   # 24h
+    issuer: task-scheduler
+
+  scheduler:
+    # How often the DB poller wakes up to claim due jobs
+    poll-interval-ms: ${SCHEDULER_POLL_MS:2000}
+    # Max jobs picked per poll cycle
+    batch-size: ${SCHEDULER_BATCH:20}
+
+  worker:
+    # In-process worker pool size (Phase 3 will externalize this)
+    pool-size: ${WORKER_POOL_SIZE:4}
+
+  retry:
+    # Default retry policy (overridable per job in later phase)
+    max-attempts: 3
+    # Backoff schedule in seconds: 10s, 30s, 60s -> then DLQ
+    backoff-seconds: [10, 30, 60]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.scheduler: DEBUG

@@ -1,0 +1,31 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:scheduler;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: test-secret-change-me-please-use-a-long-random-key-32bytes+
+    expiration-ms: 3600000
+    issuer: task-scheduler-test
+  scheduler:
+    # H2 doesn't fully support FOR UPDATE SKIP LOCKED semantics used by the
+    # poller. Effectively disable the poll loop during unit tests by pushing
+    # the interval far out — controllers/services are still testable.
+    poll-interval-ms: 3600000
+    batch-size: 5
+  worker:
+    pool-size: 2
+  retry:
+    max-attempts: 3
+    backoff-seconds: [1, 2, 3]

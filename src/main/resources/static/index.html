@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Distributed Task Scheduler</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div>
+                    <p class="eyebrow">Phase 1</p>
+                    <h1>Task Scheduler</h1>
+                </div>
+            </div>
+
+            <section class="auth-panel" id="authPanel">
+                <div class="panel-heading">
+                    <h2>Account</h2>
+                    <span id="authState" class="pill neutral">Signed out</span>
+                </div>
+
+                <div class="tabs" role="tablist" aria-label="Authentication mode">
+                    <button class="tab active" type="button" data-auth-tab="login">Login</button>
+                    <button class="tab" type="button" data-auth-tab="register">Register</button>
+                </div>
+
+                <form id="authForm" class="stack">
+                    <label class="field register-only hidden">
+                        <span>Email</span>
+                        <input id="email" type="email" autocomplete="email" placeholder="alice@example.com">
+                    </label>
+                    <label class="field">
+                        <span>Username</span>
+                        <input id="username" type="text" autocomplete="username" placeholder="alice" required>
+                    </label>
+                    <label class="field">
+                        <span>Password</span>
+                        <input id="password" type="password" autocomplete="current-password" placeholder="password123" required>
+                    </label>
+                    <button class="primary action-row" type="submit">
+                        <span id="authSubmitText">Login</span>
+                        <span aria-hidden="true">-></span>
+                    </button>
+                </form>
+
+                <div id="userBox" class="user-box hidden">
+                    <div>
+                        <span class="muted">Signed in as</span>
+                        <strong id="currentUser">-</strong>
+                    </div>
+                    <button id="logoutButton" class="ghost" type="button">Logout</button>
+                </div>
+            </section>
+
+            <section class="summary-panel">
+                <div class="panel-heading">
+                    <h2>System</h2>
+                    <button id="refreshButton" class="icon-button" type="button" title="Refresh dashboard" aria-label="Refresh dashboard">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16m0 0v5h5M3 12A9 9 0 0 1 18.4 5.6L21 8m0 0V3h-5"/></svg>
+                    </button>
+                </div>
+                <div id="statusCounts" class="status-grid"></div>
+                <div class="handlers">
+                    <span class="muted">Handlers</span>
+                    <div id="handlerList" class="handler-list"></div>
+                </div>
+            </section>
+        </aside>
+
+        <main class="workspace">
+            <section class="toolbar">
+                <div>
+                    <p class="eyebrow">Dashboard</p>
+                    <h2>Jobs</h2>
+                </div>
+                <div class="toolbar-actions">
+                    <span id="toast" class="toast" role="status" aria-live="polite"></span>
+                </div>
+            </section>
+
+            <section class="create-panel">
+                <div class="panel-heading">
+                    <h2>Create job</h2>
+                    <div class="segmented" aria-label="Job type">
+                        <button type="button" class="segment active" data-job-type="LOG">LOG</button>
+                        <button type="button" class="segment" data-job-type="HTTP_CALL">HTTP</button>
+                    </div>
+                </div>
+
+                <form id="jobForm" class="job-form">
+                    <label class="field wide">
+                        <span>Name</span>
+                        <input id="jobName" type="text" maxlength="255" placeholder="say hello" required>
+                    </label>
+                    <label class="field wide">
+                        <span>Description</span>
+                        <input id="description" type="text" placeholder="Optional note">
+                    </label>
+
+                    <div id="logFields" class="job-type-fields">
+                        <label class="field wide">
+                            <span>Message</span>
+                            <input id="logMessage" type="text" placeholder="hello world">
+                        </label>
+                    </div>
+
+                    <div id="httpFields" class="job-type-fields hidden">
+                        <label class="field wide">
+                            <span>URL</span>
+                            <input id="httpUrl" type="url" placeholder="https://httpbin.org/get">
+                        </label>
+                        <label class="field">
+                            <span>Method</span>
+                            <select id="httpMethod">
+                                <option>GET</option>
+                                <option>POST</option>
+                                <option>PUT</option>
+                                <option>PATCH</option>
+                                <option>DELETE</option>
+                            </select>
+                        </label>
+                        <label class="field wide">
+                            <span>Body JSON</span>
+                            <textarea id="httpBody" rows="3" placeholder='{"ok":true}'></textarea>
+                        </label>
+                    </div>
+
+                    <label class="field">
+                        <span>Schedule</span>
+                        <input id="scheduledAt" type="datetime-local">
+                    </label>
+                    <label class="field">
+                        <span>Max attempts</span>
+                        <input id="maxAttempts" type="number" min="1" value="3">
+                    </label>
+                    <label class="field">
+                        <span>Retry delay sec</span>
+                        <input id="retryDelaySec" type="number" min="0" value="10">
+                    </label>
+                    <button class="primary action-row" type="submit">
+                        <span>Create job</span>
+                        <span aria-hidden="true">+</span>
+                    </button>
+                </form>
+            </section>
+
+            <section class="jobs-layout">
+                <div class="jobs-panel">
+                    <div class="panel-heading">
+                        <h2>Queue</h2>
+                        <span id="jobCount" class="muted">0 jobs</span>
+                    </div>
+                    <div id="jobsList" class="jobs-list"></div>
+                </div>
+
+                <div class="history-panel">
+                    <div class="panel-heading">
+                        <h2>History</h2>
+                        <span id="historyTitle" class="muted">Select a job</span>
+                    </div>
+                    <div id="historyList" class="history-list empty-state">No job selected.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>
